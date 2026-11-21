@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b14">
+  <meta name="description" content="ORBIS — глобальная стена идей, целей, мечтаний и планов. Без профилей и регистрации.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/orbis-icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/wall/manifest.webmanifest">
+  <link rel="stylesheet" href="/wall/style.css">
+  <title>ORBIS — Стена мыслей и целей</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="space-grid" aria-hidden="true"></div>
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+  <div class="glow glow-three" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/wall/" aria-label="ORBIS — главная стена">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 52 52" fill="none">
+            <circle cx="26" cy="26" r="13.5" stroke="currentColor" stroke-width="2"/>
+            <ellipse cx="26" cy="26" rx="23" ry="9.5" transform="rotate(-31 26 26)" stroke="#72E7CC" stroke-width="2"/>
+            <circle cx="43" cy="15" r="3.3" fill="#E6CA91"/>
+            <circle cx="26" cy="26" r="3.4" fill="#F7F7FF"/>
+          </svg>
+        </span>
+        <span class="brand-word">ORBIS<span class="brand-dot">.</span><small>THOUGHTS IN MOTION</small></span>
+      </a>
+      <div class="topbar-center">
+        <span class="live-pulse"></span>
+        <span>ГЛОБАЛЬНОЕ ПРОСТРАНСТВО</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-chip"><span aria-hidden="true">◈</span> Без профилей</span>
+        <button class="icon-button" id="helpButton" type="button" aria-label="О проекте" title="О проекте">?</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> ОДНА ПЛАНЕТА · МИЛЛИОНЫ ВОЗМОЖНОСТЕЙ</div>
+          <h1>Большие перемены<br><span>начинаются с мысли.</span></h1>
+          <p>Идеи, цели и мечты людей со всего мира. Оставь свою мысль — и дай ей место во Вселенной.</p>
+          <div class="hero-foot">
+            <span class="hero-orbit-icon">✳</span>
+            <span>Твоя история начинается здесь</span>
+            <span class="hero-divider"></span>
+            <span class="hero-stat"><b id="thoughtCount">—</b> мыслей в облаке</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-a"></div>
+          <div class="orbit orbit-b"></div>
+          <div class="orbit orbit-c"></div>
+          <div class="planet-core"><span>O</span></div>
+          <i class="planet-dot dot-a"></i><i class="planet-dot dot-b"></i><i class="planet-dot dot-c"></i>
+          <span class="planet-label label-a">DREAM</span>
+          <span class="planet-label label-b">CREATE</span>
+        </div>
+      </section>
+
+      <section class="trends-panel" aria-labelledby="trendsTitle">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">ПУЛЬС СООБЩЕСТВА</div>
+            <h2 id="trendsTitle">Что вдохновляет мир</h2>
+          </div>
+          <button class="text-button" id="clearFilter" type="button" hidden>Сбросить фильтр <span>↗</span></button>
+        </div>
+        <div class="word-cloud" id="wordCloud" aria-live="polite">
+          <span class="cloud-loading">Собираем популярные темы…</span>
+        </div>
+      </section>
+
+      <section class="wall-section" aria-labelledby="wallTitle">
+        <div class="wall-heading">
+          <div>
+            <div class="section-kicker">ЖИВАЯ КАРТА ИДЕЙ</div>
+            <h2 id="wallTitle">Стена мыслей <span class="heading-star">✳</span></h2>
+            <p>Перетаскивай пространство, приближайся к интересным идеям и поддерживай их.</p>
+          </div>
+          <div class="wall-tools">
+            <span class="cache-status" id="cacheStatus"><i></i> Подключаемся</span>
+            <button class="icon-button refresh-button" id="refreshButton" type="button" aria-label="Обновить стену" title="Обновить стену">↻</button>
+          </div>
+        </div>
+
+        <div class="stage-shell">
+          <div class="stage" id="stage" aria-label="Интерактивная стена мыслей. Перетаскивай для перемещения, используй колесо мыши для масштаба.">
+            <div class="stage-vignette" aria-hidden="true"></div>
+            <div class="stage-center-glow" aria-hidden="true"></div>
+            <div class="world" id="world">
+              <div class="cards-layer" id="cardsLayer"></div>
+            </div>
+            <div class="stage-hint"><span class="hint-cursor">✥</span> Перетаскивай, чтобы исследовать</div>
+            <div class="zoom-controls" aria-label="Масштаб стены">
+              <button id="zoomIn" type="button" aria-label="Приблизить">+</button>
+              <span id="zoomValue">100%</span>
+              <button id="zoomOut" type="button" aria-label="Отдалить">−</button>
+            </div>
+            <div class="stage-empty" id="emptyState" hidden>
+              <span class="empty-orbit">✳</span>
+              <b>Здесь начинается новая история</b>
+              <span>Стань одним из первых, кто оставит мысль в Orbis.</span>
+            </div>
+          </div>
+        </div>
+        <div class="legend-row">
+          <span><i class="legend-dot idea-dot"></i> Идеи</span>
+          <span><i class="legend-dot goal-dot"></i> Цели и мечты</span>
+          <span><i class="legend-dot buy-dot"></i> Желания</span>
+          <span class="legend-note">Все перемещения и фильтры работают на твоём устройстве</span>
+        </div>
+      </section>
+
+      <section class="composer" aria-labelledby="composerTitle">
+        <div class="composer-heading">
+          <div>
+            <div class="section-kicker">ТВОЙ СЛЕД ВО ВСЕЛЕННОЙ</div>
+            <h2 id="composerTitle">Запусти мысль в облако</h2>
+          </div>
+          <span class="composer-anon"><span>◈</span> Анонимно · без регистрации</span>
+        </div>
+        <form id="thoughtForm" novalidate>
+          <div class="type-tabs" role="group" aria-label="Тип мысли">
+            <button class="type-tab selected" type="button" data-type="idea" aria-pressed="true"><span>✳</span> Идея</button>
+            <button class="type-tab" type="button" data-type="goal" aria-pressed="false"><span>◎</span> Цель / мечта</button>
+            <button class="type-tab" type="button" data-type="buy" aria-pressed="false"><span>◇</span> Хочу купить</button>
+          </div>
+          <label class="sr-only" for="thoughtInput">Твоя мысль</label>
+          <div class="input-frame" id="inputFrame">
+            <textarea id="thoughtInput" maxlength="220" rows="2" placeholder="Например: Хочу однажды открыть уютную кофейню у моря…" autocomplete="off"></textarea>
+            <div class="input-bottom">
+              <span class="input-guidance"><span>✧</span> Одна мысль может вдохновить тысячи людей</span>
+              <span class="char-count" id="charCount">0 / 220</span>
+            </div>
+          </div>
+          <div class="composer-footer">
+            <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+            <button class="launch-button" id="launchButton" type="submit">
+              <span>Запустить в облако</span><b>↗</b>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="footer-brand" href="/wall/">ORBIS<span>.</span></a>
+      <span>Пространство открытых мыслей</span>
+      <span class="creator">Создатель <b>Мехти Мурадлы</b></span>
+      <span class="footer-year">© 2026</span>
+    </footer>
+  </div>
+
+  <dialog class="help-dialog" id="helpDialog">
+    <button class="dialog-close" id="closeHelp" type="button" aria-label="Закрыть">×</button>
+    <div class="dialog-mark">✳</div>
+    <div class="section-kicker">О ПРОСТРАНСТВЕ ORBIS</div>
+    <h2>Мысли свободны.<br><span>Вдохновение объединяет.</span></h2>
+    <p>Orbis — глобальная стена идей, целей, мечтаний и желаний. Здесь нет профилей, ников и подписчиков: только то, чем люди хотят поделиться с миром.</p>
+    <div class="dialog-rules">
+      <span>01</span><p>Пиши идеи, цели и желания — до 220 символов.</p>
+      <span>02</span><p>Уважай других. Реклама, ссылки, грубость и контент 18+ запрещены.</p>
+      <span>03</span><p>Поддерживай мысли, которые тебя вдохновляют.</p>
+    </div>
+    <div class="dialog-credit">Создатель проекта — <b>Мехти Мурадлы</b></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/wall/app.js" defer></script>
+  <script>
+    try { if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } } catch {}
+    if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/wall/sw.js").catch(() => {})); }
+  </script>
+</body>
+</html>
