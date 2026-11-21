@@ -1,39 +1,46 @@
-# ORBIS anonymous wall — deployment handoff
+# ORBIS anonymous wall — deployment and verification
 
-The wall has been added additively to the existing main branch.
+## Public site
 
-## What is already configured
+- Live URL: https://orbis-wall.vercel.app/wall/
+- Vercel project: `orbis-wall`
+- Production branch: `main`
+- Project root: `wall-site/`
+- Production alias: `orbis-wall.vercel.app`
+
+The production site is already deployed and publicly accessible. Its SSO and password protection are disabled. The project is a separate Vercel project; the existing `orbis` Next.js project and its preview branch were not modified.
+
+## What is configured
 
 - Supabase project: existing Orbis project.
-- Database migration: orbis_anonymous_wall is applied and recorded.
-- Edge Function: orbis-wall, ACTIVE, version 2; the function validates the publishable API key itself.
-- Cloudflare Worker source: src/index.js proxies /api/wall and /api/wall/boost to the Edge Function.
-- Static client: public/wall/; route will be /wall/ after the Worker deployment.
-- Existing social pages, profiles, posts, and the nextjs-v2 branch were not replaced.
+- Database migration: `orbis_anonymous_wall` is applied and recorded.
+- Edge Function: `orbis-wall`, ACTIVE, version 2; verifies its publishable API key itself.
+- Database: `orbis_wall_thoughts`, `orbis_wall_rate_limits`, `orbis_wall_boosts` with RLS and restricted service-role access.
+- Vercel static UI: `wall-site/public/wall/`.
+- Vercel API routes: `wall-site/api/wall.js` and `wall-site/api/wall/boost.js`.
+- Vercel serverless proxy environment: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` set for production, preview and development.
+- Main social pages, profiles, posts and `nextjs-v2` are not replaced.
 
-## Finish Cloudflare deployment
+## Live verification
 
-The GitHub Actions workflow is already present at .github/workflows/deploy-cloudflare.yml. Its latest run passed static checks but skipped wrangler deploy because the required repository secrets were empty.
+- `/wall/` returned HTTP 200.
+- `/api/wall` returned HTTP 200 with a valid posts/words snapshot.
+- A too-short POST was rejected with HTTP 400 by the Edge Function validation.
+- A valid smoke-test post was created with HTTP 201.
+- A smoke-test boost was accepted with HTTP 200 and incremented the counter to 1.
+- The smoke-test post was then deleted; the wall posts table returned to 0 rows.
+- GitHub static checks passed: 12/12.
 
-1. In Cloudflare, create an API token scoped to the ORBIS account with permission to deploy Workers.
-2. In GitHub, open Mehdipro34/Orbis → Settings → Secrets and variables → Actions.
-3. Add repository secret CF_API_TOKEN with that token.
-4. Add repository secret CF_ACCOUNT_ID with the Cloudflare account ID.
-5. Open Actions → Deploy ORBIS to Cloudflare Workers → Run workflow and run it on main.
-6. Confirm the job ends successfully, then open https://<your-workers-domain>/wall/.
+## Optional Cloudflare deployment
 
-Never put the Cloudflare token in source code, an issue, or a chat message. The token must remain a GitHub Actions secret.
+The repository also retains the Worker implementation at `src/index.js` and `src/wall-proxy.js`. It is optional; the Vercel site above does not depend on it. The GitHub Actions Cloudflare workflow will deploy only when repository secrets `CF_API_TOKEN` and `CF_ACCOUNT_ID` are configured. Keep the Cloudflare token in GitHub Secrets only, never in source code or chat.
 
 ## Optional AI moderation
 
-Without an LLM secret, the Edge Function uses its local link, phone, advertising, profanity, adult-content and political-content filters. For the additional AI review, add OPENAI_API_KEY to the Supabase Edge Function secrets for orbis-wall; OPENAI_MODEL can optionally be set to gpt-4o-mini. Do not add an API key to browser code or wrangler.toml.
+Without an LLM secret, the Edge Function uses local link, contact, advertising, profanity, adult-content and political-content filters. For additional AI review, add `OPENAI_API_KEY` to the Supabase Edge Function secrets for `orbis-wall`; `OPENAI_MODEL` can optionally be set to `gpt-4o-mini`. Never put an API key in browser code or `wrangler.toml`.
 
-Automated moderation is not perfect and is not represented as a 100% guarantee.
+Automated moderation is not perfect and is not a 100% guarantee.
 
-## Validation and scale
+## Scale limits
 
-- GitHub Actions static checks: 12/12 passed for commit 3905ea9.
-- Supabase schema, RLS and least-privilege checks were queried after migration.
-- Cloudflare deployment has not yet completed because the two Cloudflare secrets are not configured.
-- The public wall loads one initial snapshot; filtering and pan/zoom stay in the browser, and boosts are batched every 8 seconds.
-- No 10k/100k concurrency benchmark has been run. Do not treat architecture or caching alone as proof of a capacity figure.
+The wall uses a bounded initial snapshot, short caches, browser-side drag/zoom/filtering and batched boosts. No 10k/100k concurrency benchmark has been run, so no such capacity claim is made.

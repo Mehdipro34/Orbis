@@ -50,15 +50,18 @@ CDN caching and local caching reduce duplicate feed reads, but cache hits still 
 Never expose `SUPABASE_SERVICE_ROLE_KEY` or the guest HMAC signing secret in frontend code. Recovery files contain encrypted private-key material; store the recovery file and code separately.
 
 
-## Anonymous Wall (separate route)
+## Anonymous Wall — public website
 
-The no-profile public idea wall is integrated at `/wall/` and does not replace the social feed or existing accounts. The Cloudflare Worker changes are committed to `main`; public availability requires the GitHub Actions secrets and workflow run documented in `docs/WALL_DEPLOYMENT.md`.
+Public website: https://orbis-wall.vercel.app/wall/
 
-- Static UI: `public/wall/` — drag/pan, zoom, client-side tag filtering and batched boosts.
-- Edge API: Cloudflare Worker routes `/api/wall` and `/api/wall/boost` to the Supabase Edge Function `orbis-wall`.
-- Database: isolated `orbis_wall_*` tables with RLS; only approved wall items are readable through the public role.
-- Caching: Cloudflare Cache API plus a 10-second per-isolate Edge Function snapshot. User interactions are not cached.
-- Moderation: strict local URL/contact/spam/profanity rules; optional OpenAI review when `OPENAI_API_KEY` is configured. Automated moderation is not perfect.
-- Identity: no account or profile is shown; only one-way HMAC hashes are stored for rate limits and per-browser support deduplication.
+The standalone Vercel project `orbis-wall` deploys from `wall-site/` on every push to `main`. It has public static assets and two Node.js API routes which proxy to the existing Supabase Edge Function. The existing main Orbis project, social accounts and feed are separate and remain unchanged.
 
-The public wall is additive. Existing social APIs, accounts, profiles and the `/` route remain unchanged.
+- Interface: `wall-site/public/wall/` — drag/pan, zoom, tag filtering and batched boosts.
+- API: `wall-site/api/wall.js` and `wall-site/api/wall/boost.js`.
+- Backend: Supabase Edge Function `orbis-wall` plus isolated `orbis_wall_*` tables with RLS.
+- Security: public access has no login; server-only Supabase secret keys are not exposed. Rate limits use one-way HMAC hashes. Local content filters run before publication; optional OpenAI moderation can be configured server-side.
+- Caching: Vercel shared caching and a short server-side snapshot cache; write operations are never cached.
+
+The separate Cloudflare Worker implementation remains in the repository as an optional alternative. Cloudflare API credentials are not required for the Vercel URL above. The public wall is additive; the main `/` route and existing social APIs are unchanged.
+
+Automated moderation is not perfect. No 10k/100k concurrency benchmark has been run.
