@@ -52,7 +52,7 @@ Never expose `SUPABASE_SERVICE_ROLE_KEY` or the guest HMAC signing secret in fro
 
 ## Anonymous Wall (separate route)
 
-The no-profile public idea wall is available at `/wall/` and does not replace the social feed or existing accounts.
+The no-profile public idea wall is integrated at `/wall/` and does not replace the social feed or existing accounts. The Cloudflare Worker changes are committed to `main`; public availability requires the GitHub Actions secrets and workflow run documented in `docs/WALL_DEPLOYMENT.md`.
 
 - Static UI: `public/wall/` — drag/pan, zoom, client-side tag filtering and batched boosts.
 - Edge API: Cloudflare Worker routes `/api/wall` and `/api/wall/boost` to the Supabase Edge Function `orbis-wall`.
