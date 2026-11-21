@@ -1,3 +1,4 @@
+import { handleWallProxy } from "./wall-proxy.js";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
 function json(data, status = 200, headers = {}) {
@@ -125,6 +126,7 @@ async function publicFeed(request, env, url, ctx) {
 
 async function api(request, env, url, ctx) {
   const path = url.pathname;
+  if (path === "/api/wall" || path === "/api/wall/boost") return handleWallProxy(request, env, url, ctx);
   if (path === "/api/public/posts") return publicFeed(request, env, url, ctx);
   if (request.method === "GET" && path === "/api/news/sources") {
     return json({ sources: Object.entries(NEWS_SOURCES).map(([id, source]) => ({ id, name: source.name, language: source.language, credit: source.credit })) });
@@ -172,7 +174,7 @@ async function api(request, env, url, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/") && !["/api/news", "/api/news/sources", "/api/public/posts"].includes(url.pathname)) {
+    if (url.pathname.startsWith("/api/") && !["/api/news", "/api/news/sources", "/api/public/posts", "/api/wall", "/api/wall/boost"].includes(url.pathname)) {
       return json({ error: "Основной ORBIS API работает через Supabase. Обнови приложение и повтори запрос." }, 410);
     }
     if (url.pathname.startsWith("/api/")) {

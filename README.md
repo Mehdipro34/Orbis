@@ -48,3 +48,17 @@ CDN caching and local caching reduce duplicate feed reads, but cache hits still 
 
 ## Safety and privacy
 Never expose `SUPABASE_SERVICE_ROLE_KEY` or the guest HMAC signing secret in frontend code. Recovery files contain encrypted private-key material; store the recovery file and code separately.
+
+
+## Anonymous Wall (separate route)
+
+The no-profile public idea wall is available at `/wall/` and does not replace the social feed or existing accounts.
+
+- Static UI: `public/wall/` — drag/pan, zoom, client-side tag filtering and batched boosts.
+- Edge API: Cloudflare Worker routes `/api/wall` and `/api/wall/boost` to the Supabase Edge Function `orbis-wall`.
+- Database: isolated `orbis_wall_*` tables with RLS; only approved wall items are readable through the public role.
+- Caching: Cloudflare Cache API plus a 10-second per-isolate Edge Function snapshot. User interactions are not cached.
+- Moderation: strict local URL/contact/spam/profanity rules; optional OpenAI review when `OPENAI_API_KEY` is configured. Automated moderation is not perfect.
+- Identity: no account or profile is shown; only one-way HMAC hashes are stored for rate limits and per-browser support deduplication.
+
+The public wall is additive. Existing social APIs, accounts, profiles and the `/` route remain unchanged.

@@ -27,7 +27,7 @@ test("Vercel public-feed handler parses and sets shared cache headers", async ()
 });
 
 test("Cloudflare Worker module parses", async () => {
-  const source = (await read("src/index.js")).replace("export default {", "const workerModule = {");
+  const source = (await read("src/index.js")).replace('import { handleWallProxy } from "./wall-proxy.js";', "").replace("export default {", "const workerModule = {");
   assert.doesNotThrow(() => new vm.Script(source, { filename: "src/index.js" }));
   assert.match(source, /caches\.default/);
   assert.match(source, /\/api\/public\/posts/);
@@ -106,4 +106,33 @@ test("offline queue, legacy login and recovery data are scoped to the signed-in 
   assert.ok(js.includes('localStorage.removeItem(OLD_DEVICE)'));
   assert.ok(js.includes('localStorage.removeItem(OLD_TOKEN)'));
   assert.ok(js.includes('id:"recoveryBundle:"+deviceId'));
+});
+
+
+test("anonymous wall route and static assets are wired without replacing the main app", async () => {
+  const worker = await read("src/index.js");
+  const proxy = await read("src/wall-proxy.js");
+  const html = await read("public/wall/index.html");
+  const css = await read("public/wall/style.css");
+  const js = await read("public/wall/app.js");
+  const edge = await read("supabase/functions/orbis-wall/index.ts");
+  const manifest = await read("public/wall/manifest.webmanifest");
+  assert.doesNotThrow(() => new vm.Script(js, { filename: "public/wall/app.js" }));
+  assert.doesNotThrow(() => new vm.Script(proxy.replace("export async function handleWallProxy", "async function handleWallProxy"), { filename: "src/wall-proxy.js" }));
+  assert.doesNotThrow(() => new vm.Script(edge, { filename: "supabase/functions/orbis-wall/index.ts" }));
+  assert.doesNotThrow(() => JSON.parse(manifest));
+  assert.match(worker, /handleWallProxy/);
+  assert.match(worker, /\/api\/wall\/boost/);
+  assert.match(proxy, /functions\/v1\/orbis-wall/);
+  assert.match(html, /\/wall\/app\.js/);
+  assert.match(html, /\/wall\/style\.css/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(js, /\/api\/wall/);
+  assert.match(js, /\/api\/wall\/boost/);
+  assert.match(js, /setInterval\(flushBoosts,8000\)/);
+  assert.doesNotMatch(js, /new EventSource/);
+  assert.doesNotMatch(js, /innerHTML\s*=/);
+  assert.doesNotMatch(html, /SUPABASE_SERVICE_ROLE_KEY|sb_secret_/);
+  assert.doesNotMatch(css, /@import\s+url/);
+  assert.doesNotMatch(js, /SERVICE_ROLE_KEY|OPENAI_API_KEY/);
 });
