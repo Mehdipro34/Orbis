@@ -2,18 +2,18 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12"><meta name="description" content="ORBIS — международная социальная сеть для публикаций и идей.">
+<meta name="theme-color" content="#080b12"><meta name="description" content="ORBIS — социальная сеть для людей, идей, фотографий и сообществ.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/orbis-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/orbis.css"><title>ORBIS — Your world. Your voice.</title>
+<link rel="stylesheet" href="/orbis.css"><title>ORBIS — Your world, your people.</title>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
 <section class="auth-screen" id="authScreen">
  <div class="auth-card">
-  <a class="brand brand-large" href="/"><span class="brand-mark"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="17" stroke="#aa9bff" stroke-width="2.6"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(-28 32 32)" stroke="#75edc4" stroke-width="2.2"/><circle cx="51" cy="20" r="4" fill="#f0cf91"/><circle cx="32" cy="32" r="4" fill="#fff"/></svg></span><span><b>ORBIS</b><small>YOUR WORLD. YOUR VOICE.</small></span></a>
+  <a class="brand brand-large" href="/"><span class="brand-mark"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="17" stroke="#aa9bff" stroke-width="2.6"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(-28 32 32)" stroke="#75edc4" stroke-width="2.2"/><circle cx="51" cy="20" r="4" fill="#f0cf91"/><circle cx="32" cy="32" r="4" fill="#fff"/></svg></span><span><b>ORBIS</b><small>YOUR WORLD. YOUR PEOPLE.</small></span></a>
   <div class="auth-kicker" data-i="welcomeKicker">МЕЖДУНАРОДНОЕ СООБЩЕСТВО</div>
   <h1 data-i="welcomeTitle">Твои идеи заслуживают аудитории.</h1>
   <p class="auth-sub" data-i="welcomeText">Создай профиль за несколько секунд. Без почты и номера телефона.</p>
@@ -40,7 +40,7 @@
 
 <section class="app-shell" id="appShell" hidden>
  <aside class="sidebar">
-  <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="17" stroke="#aa9bff" stroke-width="2.6"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(-28 32 32)" stroke="#75edc4" stroke-width="2.2"/><circle cx="51" cy="20" r="4" fill="#f0cf91"/><circle cx="32" cy="32" r="4" fill="#fff"/></svg></span><span><b>ORBIS</b><small>GLOBAL SOCIAL</small></span></a>
+  <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="17" stroke="#aa9bff" stroke-width="2.6"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(-28 32 32)" stroke="#75edc4" stroke-width="2.2"/><circle cx="51" cy="20" r="4" fill="#f0cf91"/><circle cx="32" cy="32" r="4" fill="#fff"/></svg></span><span><b>ORBIS</b><small>SOCIAL WITHOUT BORDERS</small></span></a>
   <div class="nav-caption" data-i="workspace">ПРОСТРАНСТВО</div>
   <nav class="main-nav" aria-label="Main navigation">
    <button class="nav-link active" data-view="home"><span class="nav-icon">◈</span><span data-i="home">Главная</span></button>
@@ -54,7 +54,7 @@
   </div>
  </aside>
  <main class="main-column">
-  <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">THE GLOBAL FEED</div><h1 id="viewTitle" data-i="homeTitle">Главная лента</h1></div>
+  <header class="topbar"><div><div class="eyebrow" id="viewEyebrow">YOUR DAILY ORBIT</div><h1 id="viewTitle" data-i="homeTitle">Главная лента</h1></div>
    <div class="top-actions"><button class="icon-btn install-btn" id="installBtn" hidden title="Install ORBIS">＋</button><select id="languageSelect" class="language-select" aria-label="Language"><option value="ru">RU</option><option value="en">EN</option><option value="az">AZ</option></select><button class="icon-btn" id="refreshBtn" title="Refresh">↻</button></div>
   </header>
 
@@ -71,6 +71,11 @@
   </section>
 
   <section class="feed-section" id="feedSection">
+   <div class="orbit-shortcuts" aria-label="Быстрые разделы ORBIS">
+    <button class="orbit-shortcut active" type="button" data-view="home"><span class="orbit-ring ring-home"><span>✦</span></span><span>Для тебя</span></button>
+    <button class="orbit-shortcut" type="button" data-view="following"><span class="orbit-ring ring-follow"><span>◎</span></span><span>Подписки</span></button>
+    <button class="orbit-shortcut" type="button" data-view="popular"><span class="orbit-ring ring-trend"><span>↗</span></span><span>Тренды</span></button>
+   </div>
    <div class="feed-heading"><div><div class="eyebrow" data-i="community">ORBIS COMMUNITY</div><h2 id="feedHeading">Для тебя</h2></div><button class="subtle-btn" id="refreshFeed" data-i="refresh">Обновить ↻</button></div>
    <div class="feed-meta"><span class="live-indicator"><i></i><span data-i="liveFeed">Общая лента</span></span><span id="feedUpdated">—</span></div>
    <div class="feed-list" id="feedList"><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
